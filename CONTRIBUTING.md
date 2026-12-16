@@ -11,14 +11,14 @@ Harness. Optional native checks require host packages and the packed plugin
 in a fixture or host installation; keep that environment outside this checkout.
 
 ```sh
-git clone https://github.com/mengwEX/dsh-block-ptc.git
-cd dsh-block-ptc
+git clone https://github.com/mengwEX/dsh-infinite-context.git
+cd dsh-infinite-context
 npm run check
 npm pack --dry-run
 ```
 
 For a live check, install the absolute checkout path as a bundle in a compatible
-DSH profile, restart the host, and open a session with the **Block PTC** preset.
+DSH profile, restart the host, and open a session with the **Infinite Context** preset.
 See the [README](README.md#install) for installation details.
 
 ## Changes

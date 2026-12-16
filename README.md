@@ -2,13 +2,15 @@
 
 **English | [中文](README.zh.md)**
 
-[![CI](https://github.com/mengwEX/dsh-block-ptc/actions/workflows/ci.yml/badge.svg)](https://github.com/mengwEX/dsh-block-ptc/actions/workflows/ci.yml)
-[![npm version](https://img.shields.io/npm/v/dsh-block-ptc.svg)](https://www.npmjs.com/package/dsh-block-ptc)
+[![CI](https://github.com/mengwEX/dsh-infinite-context/actions/workflows/ci.yml/badge.svg)](https://github.com/mengwEX/dsh-infinite-context/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/dsh-infinite-context.svg)](https://www.npmjs.com/package/dsh-infinite-context)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **Agent-driven context compaction** for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness).
 
-Formerly Block PTC. The npm package (`dsh-block-ptc`) and the existing **Block PTC** preset keep their names. The model's context window still has a fixed limit.
+Formerly **Block PTC**. The model's context window still has a fixed limit.
+
+**Migrating from `dsh-block-ptc`:** the new bundle is `dsh-infinite-context` and the new preset ID is `infinite-context`. Install the new bundle, restart, and start new sessions with **Infinite Context**. Keep the old bundle for existing sessions that reference `block-ptc`; its published versions have not changed.
 
 The agent manages its own context as work progresses: it decides **when to
 compact, which blocks to organize, and what information to retain**. It can
@@ -23,7 +25,7 @@ in the append-only session log. The host's native automatic compaction can
 continue to run alongside it.
 
 Version `0.5.0` adapts to DSH `0.2.2-rc.1` and its native PTC executor interface.
-Update DSH first, then update this bundle, restart, and start a new **Block PTC**
+Update DSH first, then update this bundle, restart, and start a new **Infinite Context**
 session. The API remains `block_compact({ ids, content })`.
 
 - DeepSeek Harness **0.2.2-rc.1 or newer**; no upper version bound
@@ -115,7 +117,7 @@ instead. In the Web UI the summary renders as a compaction checkpoint node.
 Requirements: DeepSeek Harness `>=0.2.2-rc.1` and its bundled runtime, with
 Cordis `>=4.1.0`. Neither peer range has an upper version bound. The plugin
 is a profile **bundle**: installing it adds one row to `dsh.profile.bundles`
-and one new agent preset, `block-ptc`. It does not modify the shipped `ptc`
+and one new agent preset, `infinite-context`. It does not modify the shipped `ptc`
 preset.
 
 The version ranges allow newer hosts to load the plugin; they are not a record
@@ -128,31 +130,31 @@ behaviour; these still need validation when the host changes.
 
 ### From npm (recommended)
 
-Find **dsh-block-ptc** in the Harness Plugin Manager and install it, or ask an
+Find **dsh-infinite-context** in the Harness Plugin Manager and install it, or ask an
 agent with the Plugin Manager tool enabled to install the bundle:
 
 ```
-plugin_manager  install_bundle  dsh-block-ptc
+plugin_manager  install_bundle  dsh-infinite-context
 ```
 
-The package is published on [npm](https://www.npmjs.com/package/dsh-block-ptc).
-Restart the application after installation and select the **Block PTC** preset.
+These npm instructions apply once `dsh-infinite-context` is published. Until then, use the local checkout instructions below.
+Restart the application after installation and select the **Infinite Context** preset.
 
 ### From a local checkout
 
 ```sh
-git clone https://github.com/mengwEX/dsh-block-ptc.git
+git clone https://github.com/mengwEX/dsh-infinite-context.git
 ```
 
 Install the absolute checkout path through the Plugin Manager:
 
 ```
-plugin_manager  install_bundle  /absolute/path/to/dsh-block-ptc
+plugin_manager  install_bundle  /absolute/path/to/dsh-infinite-context
 ```
 
 Both methods use pnpm in the target profile. The local form installs a `link:`
 dependency for development. Versioned source archives are also available under
-[GitHub Releases](https://github.com/mengwEX/dsh-block-ptc/releases).
+[GitHub Releases](https://github.com/mengwEX/dsh-infinite-context/releases).
 
 ### Manual install (equivalent, if you prefer files)
 
@@ -160,8 +162,8 @@ In `~/.dsh/profiles/<profile>/package.json`:
 
 ```jsonc
 {
-  "dependencies": { "dsh-block-ptc": "link:/absolute/path/to/dsh-block-ptc" },
-  "dsh": { "profile": { "bundles": ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app", "dsh-block-ptc"] } }
+  "dependencies": { "dsh-infinite-context": "link:/absolute/path/to/dsh-infinite-context" },
+  "dsh": { "profile": { "bundles": ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app", "dsh-infinite-context"] } }
 }
 ```
 
@@ -169,19 +171,19 @@ then run pnpm in that directory.
 
 ### After installing
 
-1. The preset appears in the session preset picker as **Block PTC**.
+1. The preset appears in the session preset picker as **Infinite Context**.
 2. **Restart the application once.** The loader keeps a plugin module per
    resolved URL, and installing a bundle changes the composition; a running
    host keeps the old module generation until it restarts.
-3. Start a session with the **Block PTC** preset.
+3. Start a session with the **Infinite Context** preset.
 
 ### Uninstall
 
 ```
-plugin_manager  remove_bundle  dsh-block-ptc
+plugin_manager  remove_bundle  dsh-infinite-context
 ```
 
-then restart. `plugin_manager set_bundle dsh-block-ptc enabled=false` disables
+then restart. `plugin_manager set_bundle dsh-infinite-context enabled=false` disables
 it without removing the package.
 
 ## Quick start
@@ -253,11 +255,11 @@ the plugin resume the request after restart/fork. Deferred failures are logged;
 target memberships remain until a replacement commits. Missing target ids and
 protected messages reject the whole request without removing any memberships.
 
-### Preset `block-ptc`
+### Preset `infinite-context`
 
 The shipped `ptc` preset plus:
 
-- `dsh-block-ptc/executor`, which uses the shipped `PtcExecutor` and adapts
+- `dsh-infinite-context/executor`, which uses the shipped `PtcExecutor` and adapts
   its `describe` output and SDK guidance for block headers. The native executor
   handles execution, sandboxing, nested calls and logging; only `run_code`
   may be called directly;
@@ -334,7 +336,7 @@ install the host peers and the packed plugin in the same fixture directory:
 
 ```
 node tests/native-session.mjs /path/to/dsh-session/lib/index.js /path/to/dsh-tools/lib/index.js
-node tests/native-prompt.mjs /path/to/dsh-tools/lib/index.js /path/to/installed/dsh-block-ptc/lib/executor.js
+node tests/native-prompt.mjs /path/to/dsh-tools/lib/index.js /path/to/installed/dsh-infinite-context/lib/executor.js
 node tests/native-preset.mjs /path/to/dsh-tools/lib/index.js
 ```
 
@@ -353,9 +355,9 @@ live UI rendering, block selection, compaction timing or information retention.
 | Symptom | Cause and fix |
 |---|---|
 | The preset is missing from the picker | The bundle is not in `dsh.profile.bundles`, or the host has not recomposed. Check `plugin_manager list_bundles`, then restart. |
-| The preset shows as broken / *"dsh-block-ptc: never started"* | The plugin module failed to import (usually a package-resolution problem for a linked checkout). Fix the layout, then restart. |
-| *"ERR_PACKAGE_PATH_NOT_EXPORTED: .../list-agents"* or *"assembly.tools ... undefined"* | An old bundle is running on the new host. Install the updated bundle, restart, and create a new Block PTC session. |
-| No block tagging in a session | The session is not running the `block-ptc` preset, or the model omitted the header (the guard refuses that call). |
+| The preset shows as broken / *"dsh-infinite-context: never started"* | The plugin module failed to import (usually a package-resolution problem for a linked checkout). Fix the layout, then restart. |
+| *"ERR_PACKAGE_PATH_NOT_EXPORTED: .../list-agents"* or *"assembly.tools ... undefined"* | An old bundle is running on the new host. Install the updated bundle, restart, and create a new Infinite Context session. |
+| No block tagging in a session | The session is not running the `infinite-context` preset, or the model omitted the header (the guard refuses that call). |
 | Summary says *"no current content for ids"* | The id never appeared in a `run_code` header in the current surface. Check the header spelling; already summarized ids are closed. |
 | New summaries still use the old framing | The host is running an old module generation. Update the bundle and fully quit/reopen DSH. Existing historical summaries keep their original text. |
 | Edits to the plugin do not take effect | Modules are cached per URL and module watching is off by default: restart the app. |
@@ -386,7 +388,7 @@ live UI rendering, block selection, compaction timing or information retention.
 ├── lib/blocks.js        header parsing, message memberships and interval planning
 ├── lib/prompts.js       block usage and native tool/schema guidance
 ├── lib/executor.js      supported native PTC executor adapter
-├── cordis.patch.yml     the bundle patch: one new preset, `block-ptc`
+├── cordis.patch.yml     the bundle patch: one new preset, `infinite-context`
 ├── locale/{en,zh}.json  display metadata read by the Harness UI
 ├── tests/logic.test.mjs the logic and transaction tests
 ├── RELEASING.md         release and hand-over checklist
@@ -402,12 +404,12 @@ node tests/logic.test.mjs
 ### Releasing to npm
 
 See [RELEASING.md](RELEASING.md) for GitHub release and npm publication steps.
-The package name is `dsh-block-ptc`; the bundle patch resolves that same name.
+The package name is `dsh-infinite-context`; the bundle patch resolves that same name.
 
 ### Contributing and support
 
 Issues and pull requests are welcome at
-<https://github.com/mengwEX/dsh-block-ptc>. Please run `npm run check` before
+<https://github.com/mengwEX/dsh-infinite-context>. Please run `npm run check` before
 opening a pull request and describe any live-host verification separately from
 offline tests.
 

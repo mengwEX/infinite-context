@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "黑板模式（Block PTC）",
+    "title": "无限上下文",
     "description": "AI 自主管理上下文的 Auto Compact：由 AI 根据任务进展决定何时整理上下文、保留哪些信息，不必等待固定 token 阈值触发，可与宿主原生压缩共存。"
   }
 }

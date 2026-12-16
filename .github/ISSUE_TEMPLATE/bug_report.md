@@ -14,7 +14,7 @@ assignees: ''
 
 ## Environment / 环境
 
-- dsh-block-ptc version:
+- dsh-infinite-context version:
 - DeepSeek Harness version:
 - Node.js version:
 - OS:

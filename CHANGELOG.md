@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] — Unreleased
+
+- Rename the project to Infinite Context (无限上下文), with bundle and npm
+  package `dsh-infinite-context` and preset ID `infinite-context`.
+- Preserve the `block_compact` API and the old published package. Start new
+  sessions with the new preset; keep the old bundle for prior sessions.
+
 ## [0.5.0] — 2026-11-09
 
 ### Changed

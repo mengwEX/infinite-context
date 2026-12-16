@@ -2,13 +2,15 @@
 
 **[English](README.md) | 中文**
 
-[![CI](https://github.com/mengwEX/dsh-block-ptc/actions/workflows/ci.yml/badge.svg)](https://github.com/mengwEX/dsh-block-ptc/actions/workflows/ci.yml)
-[![npm version](https://img.shields.io/npm/v/dsh-block-ptc.svg)](https://www.npmjs.com/package/dsh-block-ptc)
+[![CI](https://github.com/mengwEX/dsh-infinite-context/actions/workflows/ci.yml/badge.svg)](https://github.com/mengwEX/dsh-infinite-context/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/dsh-infinite-context.svg)](https://www.npmjs.com/package/dsh-infinite-context)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 为 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 提供**由 Agent 主动决定何时压缩、保留什么的上下文管理**。
 
-原名 Block PTC。npm 包名（`dsh-block-ptc`）和现有 **Block PTC** 预设名称保持不变。模型的单次上下文窗口仍有上限。
+原名 **Block PTC**。模型的单次上下文窗口仍有上限。
+
+**从旧版迁移：**新包名为 `dsh-infinite-context`，新预设 ID 为 `infinite-context`。安装新插件并重启后，用 **Infinite Context** 新建会话。引用旧预设 `block-ptc` 的历史会话可继续保留旧插件；旧版 npm 包未变更。
 
 由正在执行任务的 AI 根据任务进展，自行决定**何时整理上下文、整理哪些区块，以及保留
 哪些信息**，不必等待固定 token 阈值触发。后续执行、回复和讨论仍需使用的信息完整
@@ -19,7 +21,7 @@
 对应区间。原始消息仍在只追加的会话日志中；宿主原生自动压缩可以继续共存。
 
 `0.5.0` 适配 DSH `0.2.2-rc.1` 的原生 PTC 执行器接口。先更新 DSH，再更新插件，
-重启后新建 **Block PTC** 会话。调用接口仍是 `block_compact({ ids, content })`。
+重启后新建 **Infinite Context** 会话。调用接口仍是 `block_compact({ ids, content })`。
 
 - DeepSeek Harness **0.2.2-rc.1 或更新**，不设版本上限
 - 社区插件，维护者 [mengwEX](https://github.com/mengwEX)
@@ -99,7 +101,7 @@ A A B A C B -- compact([A, B]) --> S[C]
 
 要求：DeepSeek Harness `>=0.2.2-rc.1` 及其自带运行时，Cordis `>=4.1.0`。
 两个 peer 范围都没有上限。插件是一个 profile **bundle**：安装后往
-`dsh.profile.bundles` 加一行，并新增一个 agent preset `block-ptc`；不会改动
+`dsh.profile.bundles` 加一行，并新增一个 agent preset `infinite-context`；不会改动
 自带的 `ptc` preset。
 
 版本范围只说明「允许新宿主加载」，不等于已完成兼容性验收。当前离线检查使用正式
@@ -109,30 +111,30 @@ A A B A C B -- compact([A, B]) --> S[C]
 
 ### 从 npm 安装（推荐）
 
-在 Harness 的 Plugin Manager 里找到 **dsh-block-ptc** 安装，或让启用了 Plugin
+在 Harness 的 Plugin Manager 里找到 **dsh-infinite-context** 安装，或让启用了 Plugin
 Manager 工具的 agent 安装：
 
 ```
-plugin_manager  install_bundle  dsh-block-ptc
+plugin_manager  install_bundle  dsh-infinite-context
 ```
 
-包已发布在 [npm](https://www.npmjs.com/package/dsh-block-ptc)。安装后重启应用，
-选择 **Block PTC** preset。
+以下 npm 安装方式适用于新包发布后；发布前可按下文从本地源码安装。安装后重启应用，
+选择 **Infinite Context** preset。
 
 ### 从本地目录安装
 
 ```sh
-git clone https://github.com/mengwEX/dsh-block-ptc.git
+git clone https://github.com/mengwEX/dsh-infinite-context.git
 ```
 
 在 Plugin Manager 里安装绝对路径：
 
 ```
-plugin_manager  install_bundle  /absolute/path/to/dsh-block-ptc
+plugin_manager  install_bundle  /absolute/path/to/dsh-infinite-context
 ```
 
 两种方式都会在目标 profile 里用 pnpm 安装。本地方式装成 `link:` 依赖，适合开发。
-带版本号的源码包也放在 [GitHub Releases](https://github.com/mengwEX/dsh-block-ptc/releases)。
+带版本号的源码包也放在 [GitHub Releases](https://github.com/mengwEX/dsh-infinite-context/releases)。
 
 ### 手动安装（等价做法）
 
@@ -140,8 +142,8 @@ plugin_manager  install_bundle  /absolute/path/to/dsh-block-ptc
 
 ```jsonc
 {
-  "dependencies": { "dsh-block-ptc": "link:/absolute/path/to/dsh-block-ptc" },
-  "dsh": { "profile": { "bundles": ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app", "dsh-block-ptc"] } }
+  "dependencies": { "dsh-infinite-context": "link:/absolute/path/to/dsh-infinite-context" },
+  "dsh": { "profile": { "bundles": ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app", "dsh-infinite-context"] } }
 }
 ```
 
@@ -149,18 +151,18 @@ plugin_manager  install_bundle  /absolute/path/to/dsh-block-ptc
 
 ### 安装之后
 
-1. preset 选择器里出现 **Block PTC**。
+1. preset 选择器里出现 **Infinite Context**。
 2. **重启一次应用。** 加载器按解析后的 URL 缓存插件模块，安装 bundle 会改变组合；
    运行中的宿主会继续用旧模块，直到重启。
-3. 用 **Block PTC** preset 新建会话。
+3. 用 **Infinite Context** preset 新建会话。
 
 ### 卸载
 
 ```
-plugin_manager  remove_bundle  dsh-block-ptc
+plugin_manager  remove_bundle  dsh-infinite-context
 ```
 
-然后重启。`plugin_manager set_bundle dsh-block-ptc enabled=false` 可以只停用、
+然后重启。`plugin_manager set_bundle dsh-infinite-context enabled=false` 可以只停用、
 不卸载。
 
 ## 快速上手
@@ -224,11 +226,11 @@ plugin_manager  remove_bundle  dsh-block-ptc
 延迟执行失败会记录日志，目标归属保留到真正替换为止。目标 id 不存在或区间含受保护
 消息时，整个请求被拒绝，不会删除任何归属。
 
-### 预设 `block-ptc`
+### 预设 `infinite-context`
 
 自带 `ptc` preset 加上：
 
-- `dsh-block-ptc/executor` 复用宿主的 `PtcExecutor`，通过它的 `describe` 和 SDK
+- `dsh-infinite-context/executor` 复用宿主的 `PtcExecutor`，通过它的 `describe` 和 SDK
   说明接口对齐区块头。实际执行、沙箱、嵌套调用和日志均由原生执行器处理；只有
   `run_code` 可以直接调用；
 - 本插件的行：一条 **guard**，要求每次模型直接调用的 `run_code` 都带
@@ -290,7 +292,7 @@ peer 和打包后的插件：
 
 ```
 node tests/native-session.mjs /path/to/dsh-session/lib/index.js /path/to/dsh-tools/lib/index.js
-node tests/native-prompt.mjs /path/to/dsh-tools/lib/index.js /path/to/installed/dsh-block-ptc/lib/executor.js
+node tests/native-prompt.mjs /path/to/dsh-tools/lib/index.js /path/to/installed/dsh-infinite-context/lib/executor.js
 node tests/native-preset.mjs /path/to/dsh-tools/lib/index.js
 ```
 
@@ -306,9 +308,9 @@ Session 检查验证工具 schema、真实事件 append/重放及区间内用户
 | 现象 | 原因与处理 |
 |---|---|
 | preset 选择器里没有 | bundle 不在 `dsh.profile.bundles`，或宿主还没重新组合。检查 `plugin_manager list_bundles`，然后重启。 |
-| preset 显示损坏 / *"dsh-block-ptc: never started"* | 插件模块导入失败（本地链接安装通常是包解析问题）。修正布局后重启。 |
-| *"ERR_PACKAGE_PATH_NOT_EXPORTED: .../list-agents"* 或 *"assembly.tools ... undefined"* | 新宿主仍在加载旧 bundle。安装更新后的 bundle，重启并新建 Block PTC 会话。 |
-| 会话里没有区块归属 | 会话没跑 `block-ptc` preset，或模型漏了区块头（guard 会拒绝那次调用）。 |
+| preset 显示损坏 / *"dsh-infinite-context: never started"* | 插件模块导入失败（本地链接安装通常是包解析问题）。修正布局后重启。 |
+| *"ERR_PACKAGE_PATH_NOT_EXPORTED: .../list-agents"* 或 *"assembly.tools ... undefined"* | 新宿主仍在加载旧 bundle。安装更新后的 bundle，重启并新建 Infinite Context 会话。 |
+| 会话里没有区块归属 | 会话没跑 `infinite-context` preset，或模型漏了区块头（guard 会拒绝那次调用）。 |
 | 总结报 *"no current content for ids"* | 该 id 没在当前 surface 的 `run_code` 头里出现过。检查拼写；已收口的 id 不再可见。 |
 | 新总结还是旧格式 | 宿主仍在跑旧模块。更新 bundle，完全退出并重开 DSH。历史总结保留原文。 |
 | 改了插件不生效 | 模块按 URL 缓存，默认不开模块监听：重启应用。 |
@@ -336,7 +338,7 @@ Session 检查验证工具 schema、真实事件 append/重放及区间内用户
 ├── lib/blocks.js        区块头解析、消息归属与区间规划
 ├── lib/prompts.js       区块使用说明与原生工具/schema 提示
 ├── lib/executor.js      原生 PTC 执行器适配
-├── cordis.patch.yml     bundle 补丁：新增一个 preset `block-ptc`
+├── cordis.patch.yml     bundle 补丁：新增一个 preset `infinite-context`
 ├── locale/{en,zh}.json  Harness UI 读取的显示元数据
 ├── tests/logic.test.mjs 逻辑与事务测试
 ├── RELEASING.md         发布与交接检查表
@@ -351,12 +353,12 @@ node tests/logic.test.mjs
 
 ### 发布到 npm
 
-步骤见 [RELEASING.md](RELEASING.md)。包名是 `dsh-block-ptc`，bundle 补丁也按
+步骤见 [RELEASING.md](RELEASING.md)。包名是 `dsh-infinite-context`，bundle 补丁也按
 这个名字解析。
 
 ### 贡献与反馈
 
-欢迎在 <https://github.com/mengwEX/dsh-block-ptc> 提 issue 或 PR。提交前运行
+欢迎在 <https://github.com/mengwEX/dsh-infinite-context> 提 issue 或 PR。提交前运行
 `npm run check`，并把实机验收结果与离线测试分开记录。
 
 ## 许可证

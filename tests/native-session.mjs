@@ -22,7 +22,7 @@ if (process.argv[3]) {
   console.log('Native DSH tool input/output schema checks: OK')
 }
 function sessionFor(ids, noticeSource) {
-  const session = Session.create('block-ptc-offline')
+  const session = Session.create('infinite-context-offline')
   session.append('system/message', { turn: 1, step: 1, message: { id: 'sys', role: 'system', source: { kind: 'system-prompt' }, content: [{ type: 'text', text: 'system' }] } }, { surfaceOp: 'append' })
   session.append('user/message', { id: 'user', role: 'user', source: { kind: 'user' }, content: [{ type: 'text', text: 'task' }] }, { surfaceOp: 'append' })
   session.append('turn/start', { turn: 1 })
@@ -48,7 +48,7 @@ for (const [id, remaining] of [['A', ['B', 'C', 'C', 'B', 'B']], ['B', ['C']], [
   const plan = core.planReplacement(session, [id])
   core.commitReplacement(ctx, session, plan, [id], `summary ${id}`)
   assert.deepEqual(core.surfaceView(session).flatMap((row) => row.ids), remaining)
-  const replay = Session.create('block-ptc-replay', session.snapshotEvents())
+  const replay = Session.create('infinite-context-replay', session.snapshotEvents())
   assert.deepEqual(core.surfaceView(replay).map((row) => row.ids), core.surfaceView(session).map((row) => row.ids))
 }
 assert.equal(core.surfaceView(session).filter((row) => summaryMetadata(row.event)).length, 1)

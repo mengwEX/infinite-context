@@ -13,7 +13,7 @@ const js = new yaml.Type('tag:yaml.org,2002:js', { kind: 'scalar', construct: (s
 const patch = yaml.load(readFileSync(process.argv[3] ?? new URL('../cordis.patch.yml', import.meta.url), 'utf8'), {
   schema: yaml.DEFAULT_SCHEMA.extend([js]),
 })
-const declaration = patch.flatMap((entry) => entry.insert ?? []).find((row) => row.id === 'preset-block-ptc')
+const declaration = patch.flatMap((entry) => entry.insert ?? []).find((row) => row.id === 'preset-infinite-context')
 assert(declaration)
 const rows = []
 function visit(entries) {

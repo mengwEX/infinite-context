@@ -1,11 +1,11 @@
 # 发布指南
 
-仓库：<https://github.com/mengwEX/dsh-block-ptc>。包名与 bundle 中的插件解析名
-统一为 `dsh-block-ptc`。本次发布版本为 `0.5.0`。当前最低 DSH 版本为
+仓库：<https://github.com/mengwEX/dsh-infinite-context>。包名与 bundle 中的插件解析名
+统一为 `dsh-infinite-context`。下一版本为 `0.6.0`。当前最低 DSH 版本为
 `0.2.2-rc.1`、最低 Cordis 版本为 `4.1.0`，均不设版本上限。
 
-包已发布到 [npm](https://www.npmjs.com/package/dsh-block-ptc)，维护账号为
-`mengw.ex`，用户可直接通过 Plugin Manager 按包名安装。`0.3.0` 起区块归属写在
+旧包 `dsh-block-ptc` 已发布到 npm；新包 `dsh-infinite-context` 独立发布。旧包维护账号为
+`mengw.ex`。新包发布后，用户可通过 Plugin Manager 按新包名安装。`0.3.0` 起区块归属写在
 内置 `run_code` 的描述头里，不再注册单独的传输工具；DSH `0.2.1` 的 PTC 收窄
 规则只允许直接调用 `run_code`。`0.4.0` 起使用 `block_compact({ ids, content })`，
 不提供旧接口兼容。当前源码使用新版原生 PTC 执行器接口；preset 必须在真实宿主里
@@ -28,7 +28,7 @@ npm pack --dry-run
   中插件行的 `name` 一致。
 - 确认 `files` 包含入口、bundle 补丁、locale、许可证及第三方版权声明。
 - 涉及 DSH API 或预设配置的改动，要在目标版本的宿主中安装 bundle、重启应用，
-  用 **Block PTC** 新建会话，验证程序委派、收口、消息保留及恢复行为。
+  用 **Infinite Context** 新建会话，验证程序委派、收口、消息保留及恢复行为。
 - 将真实宿主验收结果与 mock 测试结果分开记录；CI 不代表宿主端到端验收。
 - 保持 peer dependencies 只有最低版本要求，不按单个宿主版本锁定，也不增加
   版本上限。另行记录实际验收版本；接口存在检查不能代替宿主行为验收。
@@ -44,7 +44,7 @@ DSH peer dependencies 由宿主提供。本地检查不需要运行 `npm install
 git tag -a v0.1.0 -m "Release v0.1.0"
 git push origin v0.1.0
 npm pack
-gh release create v0.1.0 dsh-block-ptc-0.1.0.tgz --verify-tag --title "v0.1.0" --notes-file /absolute/path/to/release-notes.md
+gh release create v0.1.0 dsh-infinite-context-0.1.0.tgz --verify-tag --title "v0.1.0" --notes-file /absolute/path/to/release-notes.md
 ```
 
 release notes 应说明功能、安装方式、兼容版本和验证边界。发布后核对仓库的
@@ -57,9 +57,9 @@ Releases 页面、tag 指向及附件内容。后续版本应使用对应的新�
 
 ```sh
 npm whoami
-npm view dsh-block-ptc versions --json
+npm view dsh-infinite-context versions --json
 npm publish --access public
-npm view dsh-block-ptc version
+npm view dsh-infinite-context version
 ```
 
 未登录时使用 `npm login`，不要将 token 写进仓库。发布前手动执行 `npm run check`
@@ -70,16 +70,16 @@ npm view dsh-block-ptc version
 GitHub 源码安装：
 
 ```sh
-git clone https://github.com/mengwEX/dsh-block-ptc.git
+git clone https://github.com/mengwEX/dsh-infinite-context.git
 ```
 
 然后在 Harness 的 Plugin Manager 中安装绝对目录：
 
 ```
-plugin_manager install_bundle /absolute/path/to/dsh-block-ptc
+plugin_manager install_bundle /absolute/path/to/dsh-infinite-context
 ```
 
-安装后重启应用，用 **Block PTC** 预设新建会话。桌面 profile 由桌面应用管理，
+安装后重启应用，用 **Infinite Context** 预设新建会话。桌面 profile 由桌面应用管理，
 应使用应用内 Plugin Manager。包名安装只适用于已发布到 npm 的版本。
 
 验收应确认：
@@ -95,8 +95,8 @@ plugin_manager install_bundle /absolute/path/to/dsh-block-ptc
 回滚可停用或卸载 bundle 后重启：
 
 ```
-plugin_manager set_bundle dsh-block-ptc enabled=false
-plugin_manager remove_bundle dsh-block-ptc
+plugin_manager set_bundle dsh-infinite-context enabled=false
+plugin_manager remove_bundle dsh-infinite-context
 ```
 
 本地开发改动需要重启宿主才能换用新模块。升级 DSH 时重新验证 API、预设组合和

@@ -380,4 +380,4 @@ function outcome(session, step, ids, value, isError = false, content = 'handover
   assert.equal(executor.execute(input), result, 'delegate the same input and promise to the native executor')
 }
 await drain()
-console.log('dsh-block-ptc logic test: OK')
+console.log('dsh-infinite-context logic test: OK')
