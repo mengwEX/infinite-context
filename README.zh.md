@@ -2,15 +2,15 @@
 
 **[English](README.md) | 中文**
 
-[![CI](https://github.com/mengwEX/dsh-infinite-context/actions/workflows/ci.yml/badge.svg)](https://github.com/mengwEX/dsh-infinite-context/actions/workflows/ci.yml)
-[![npm version](https://img.shields.io/npm/v/dsh-infinite-context.svg)](https://www.npmjs.com/package/dsh-infinite-context)
+[![CI](https://github.com/mengwEX/infinite-context/actions/workflows/ci.yml/badge.svg)](https://github.com/mengwEX/infinite-context/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-为 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 提供**由 Agent 主动决定何时压缩、保留什么的上下文管理**。
+**面向长任务的主动上下文压缩。** Agent 随任务进展自行决定何时压缩、保留什么。模型单次请求的上下文窗口仍有上限。
 
-原名 **Block PTC**。模型的单次上下文窗口仍有上限。
+## 宿主支持
 
-**从旧版迁移：**新包名为 `dsh-infinite-context`，新预设 ID 为 `infinite-context`。安装新插件并重启后，用 **Infinite Context** 新建会话。引用旧预设 `block-ptc` 的历史会话可继续保留旧插件；旧版 npm 包未变更。
+- **DeepSeek Harness（DSH）**：首个适配器，离线检查使用 DSH `0.2.2-rc.1`，更新版本需单独验收。见 [DSH 安装](#安装deepseek-harness)。
+- **Codex 和其他支持程序化工具调用（PTC）的 harness**：在规划中，尚未提供安装方式。见[适配路线图](docs/harness-adapters.md)。
 
 由正在执行任务的 AI 根据任务进展，自行决定**何时整理上下文、整理哪些区块，以及保留
 哪些信息**，不必等待固定 token 阈值触发。后续执行、回复和讨论仍需使用的信息完整
@@ -20,20 +20,14 @@
 `block_compact({ ids, content })` 提交整理后的保留内容，插件替换下一次请求中的
 对应区间。原始消息仍在只追加的会话日志中；宿主原生自动压缩可以继续共存。
 
-`0.5.0` 适配 DSH `0.2.2-rc.1` 的原生 PTC 执行器接口。先更新 DSH，再更新插件，
-重启后新建 **Infinite Context** 会话。调用接口仍是 `block_compact({ ids, content })`。
-
-- DeepSeek Harness **0.2.2-rc.1 或更新**，不设版本上限
-- 社区插件，维护者 [mengwEX](https://github.com/mengwEX)
-- **复用原生 PTC 执行**：使用 DSH 提供的执行器
-- 许可证：**MIT**
+原名 **Block PTC**。下文的实现细节和安装方式针对 DSH 适配器。
 
 ## 目录
 
 - [为什么做这个](#为什么做这个)
 - [上下文与缓存对比](#上下文与缓存对比)
 - [工作原理](#工作原理)
-- [安装](#安装)
+- [安装：DeepSeek Harness](#安装deepseek-harness)
 - [快速上手](#快速上手)
 - [接口参考](#接口参考)
 - [设计说明](#设计说明)
@@ -97,7 +91,7 @@ A A B A C B -- compact([A, B]) --> S[C]
 人类看到的仍是完整对话（日志只追加）；模型下一次请求看到的是总结。Web UI 里
 总结显示为压缩检查点节点。
 
-## 安装
+## 安装：DeepSeek Harness
 
 要求：DeepSeek Harness `>=0.2.2-rc.1` 及其自带运行时，Cordis `>=4.1.0`。
 两个 peer 范围都没有上限。插件是一个 profile **bundle**：安装后往
@@ -109,32 +103,22 @@ A A B A C B -- compact([A, B]) --> S[C]
 检查所需的工具/提示词方法，在总结前检查会话方法，缺失时报错。方法存在不等于事件
 语义、preset 配置或模型行为已经验证；宿主变化时仍需要重新验收。
 
-### 从 npm 安装（推荐）
-
-在 Harness 的 Plugin Manager 里找到 **dsh-infinite-context** 安装，或让启用了 Plugin
-Manager 工具的 agent 安装：
-
-```
-plugin_manager  install_bundle  dsh-infinite-context
-```
-
-以下 npm 安装方式适用于新包发布后；发布前可按下文从本地源码安装。安装后重启应用，
-选择 **Infinite Context** preset。
+新版 DSH 插件尚未发布到 npm，请先从源码安装。已有 `dsh-block-ptc` 用户可为引用旧预设 `block-ptc` 的会话保留旧插件；新会话请选择 **Infinite Context**。
 
 ### 从本地目录安装
 
 ```sh
-git clone https://github.com/mengwEX/dsh-infinite-context.git
+git clone https://github.com/mengwEX/infinite-context.git
 ```
 
 在 Plugin Manager 里安装绝对路径：
 
 ```
-plugin_manager  install_bundle  /absolute/path/to/dsh-infinite-context
+plugin_manager  install_bundle  /absolute/path/to/infinite-context
 ```
 
-两种方式都会在目标 profile 里用 pnpm 安装。本地方式装成 `link:` 依赖，适合开发。
-带版本号的源码包也放在 [GitHub Releases](https://github.com/mengwEX/dsh-infinite-context/releases)。
+Plugin Manager 会在目标 profile 里使用 pnpm 安装为 `link:` 依赖。
+带版本号的源码包也放在 [GitHub Releases](https://github.com/mengwEX/infinite-context/releases)。
 
 ### 手动安装（等价做法）
 
@@ -142,8 +126,8 @@ plugin_manager  install_bundle  /absolute/path/to/dsh-infinite-context
 
 ```jsonc
 {
-  "dependencies": { "dsh-infinite-context": "link:/absolute/path/to/dsh-infinite-context" },
-  "dsh": { "profile": { "bundles": ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app", "dsh-infinite-context"] } }
+  "dependencies": { "@mengw.ex/infinite-context": "link:/absolute/path/to/infinite-context" },
+  "dsh": { "profile": { "bundles": ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app", "@mengw.ex/infinite-context"] } }
 }
 ```
 
@@ -159,10 +143,10 @@ plugin_manager  install_bundle  /absolute/path/to/dsh-infinite-context
 ### 卸载
 
 ```
-plugin_manager  remove_bundle  dsh-infinite-context
+plugin_manager  remove_bundle  @mengw.ex/infinite-context
 ```
 
-然后重启。`plugin_manager set_bundle dsh-infinite-context enabled=false` 可以只停用、
+然后重启。`plugin_manager set_bundle @mengw.ex/infinite-context enabled=false` 可以只停用、
 不卸载。
 
 ## 快速上手
@@ -230,7 +214,7 @@ plugin_manager  remove_bundle  dsh-infinite-context
 
 自带 `ptc` preset 加上：
 
-- `dsh-infinite-context/executor` 复用宿主的 `PtcExecutor`，通过它的 `describe` 和 SDK
+- `@mengw.ex/infinite-context/executor` 复用宿主的 `PtcExecutor`，通过它的 `describe` 和 SDK
   说明接口对齐区块头。实际执行、沙箱、嵌套调用和日志均由原生执行器处理；只有
   `run_code` 可以直接调用；
 - 本插件的行：一条 **guard**，要求每次模型直接调用的 `run_code` 都带
@@ -292,7 +276,7 @@ peer 和打包后的插件：
 
 ```
 node tests/native-session.mjs /path/to/dsh-session/lib/index.js /path/to/dsh-tools/lib/index.js
-node tests/native-prompt.mjs /path/to/dsh-tools/lib/index.js /path/to/installed/dsh-infinite-context/lib/executor.js
+node tests/native-prompt.mjs /path/to/dsh-tools/lib/index.js /path/to/installed/infinite-context/lib/executor.js
 node tests/native-preset.mjs /path/to/dsh-tools/lib/index.js
 ```
 
@@ -308,7 +292,7 @@ Session 检查验证工具 schema、真实事件 append/重放及区间内用户
 | 现象 | 原因与处理 |
 |---|---|
 | preset 选择器里没有 | bundle 不在 `dsh.profile.bundles`，或宿主还没重新组合。检查 `plugin_manager list_bundles`，然后重启。 |
-| preset 显示损坏 / *"dsh-infinite-context: never started"* | 插件模块导入失败（本地链接安装通常是包解析问题）。修正布局后重启。 |
+| preset 显示损坏 / *"infinite-context: never started"* | 插件模块导入失败（本地链接安装通常是包解析问题）。修正布局后重启。 |
 | *"ERR_PACKAGE_PATH_NOT_EXPORTED: .../list-agents"* 或 *"assembly.tools ... undefined"* | 新宿主仍在加载旧 bundle。安装更新后的 bundle，重启并新建 Infinite Context 会话。 |
 | 会话里没有区块归属 | 会话没跑 `infinite-context` preset，或模型漏了区块头（guard 会拒绝那次调用）。 |
 | 总结报 *"no current content for ids"* | 该 id 没在当前 surface 的 `run_code` 头里出现过。检查拼写；已收口的 id 不再可见。 |
@@ -353,12 +337,12 @@ node tests/logic.test.mjs
 
 ### 发布到 npm
 
-步骤见 [RELEASING.md](RELEASING.md)。包名是 `dsh-infinite-context`，bundle 补丁也按
+步骤见 [RELEASING.md](RELEASING.md)。DSH 插件包名是 `@mengw.ex/infinite-context`，bundle 补丁也按
 这个名字解析。
 
 ### 贡献与反馈
 
-欢迎在 <https://github.com/mengwEX/dsh-infinite-context> 提 issue 或 PR。提交前运行
+欢迎在 <https://github.com/mengwEX/infinite-context> 提 issue 或 PR。提交前运行
 `npm run check`，并把实机验收结果与离线测试分开记录。
 
 ## 许可证

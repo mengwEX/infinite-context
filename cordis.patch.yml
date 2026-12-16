@@ -1,9 +1,9 @@
-# dsh-infinite-context bundle patch: one extra agent preset ('infinite-context') that is the
-# shipped 'ptc' preset plus the dsh-infinite-context row. The ptc preset itself is left
+# infinite-context bundle patch: one extra agent preset ('infinite-context') that is the
+# shipped 'ptc' preset plus the infinite-context row. The ptc preset itself is left
 # untouched, so ordinary ptc sessions are unaffected.
 #
 # DSH's PTC presentation makes the built-in 'run_code' transport the only tool a
-# model may call directly. The dsh-infinite-context row therefore does not register a
+# model may call directly. The infinite-context row therefore does not register a
 # second transport: it reads the '[block: ids] goal' header from every
 # 'run_code' description, tags the complete message and its results, and adds
 # the program-callable 'block_compact' tool, its rules section, and the guard
@@ -130,10 +130,10 @@
             config:
               fetch: true
               searchTimeoutMs: 60000
-          - id: dsh-infinite-context
-            name: 'dsh-infinite-context'
+          - id: infinite-context
+            name: '@mengw.ex/infinite-context'
           - id: tool-executor-ptc
-            name: 'dsh-infinite-context/executor'
+            name: '@mengw.ex/infinite-context/executor'
           - id: present
             name: '@deepseek-ai/dsh-tool-present'
           - id: tool-plugin-manager

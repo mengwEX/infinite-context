@@ -6,7 +6,7 @@ they do not imply every newer runtime has passed compatibility checks. See the
 README for verification history and current limits.
 
 Report suspected vulnerabilities privately to **mengw.ex@gmail.com**, with
-`dsh-infinite-context security` in the subject. Include affected versions and a minimal
+`infinite-context security` in the subject. Include affected versions and a minimal
 reproduction, with secrets removed. Please avoid posting exploitable details in
 a public issue before a fix is available.
 

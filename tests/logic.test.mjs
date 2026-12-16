@@ -1,8 +1,16 @@
 /** Offline regression checks for membership, interval replacement and PTC integration. */
 import assert from 'node:assert/strict'
-import { apply, __internals as core } from '../lib/plugin.js'
+import { readFileSync } from 'node:fs'
+import { apply, name, __internals as core } from '../lib/plugin.js'
 import { summaryMetadata } from '../lib/blocks.js'
 import { HEADER_GUIDANCE, createBlockExecutor } from '../lib/prompts.js'
+
+const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+const bundle = readFileSync(new URL('../cordis.patch.yml', import.meta.url), 'utf8')
+assert.equal(manifest.name, name)
+assert.ok(bundle.includes("name: '" + name + "'"))
+assert.ok(bundle.includes("name: '" + name + "/executor'"))
+assert.match(bundle, /id: preset-infinite-context/)
 
 function harness() {
   const defs = new Map(), guards = [], sections = [], listeners = []
@@ -380,4 +388,4 @@ function outcome(session, step, ids, value, isError = false, content = 'handover
   assert.equal(executor.execute(input), result, 'delegate the same input and promise to the native executor')
 }
 await drain()
-console.log('dsh-infinite-context logic test: OK')
+console.log('infinite-context logic test: OK')

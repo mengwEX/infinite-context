@@ -9,7 +9,7 @@ import { HEADER_GUIDANCE } from '../lib/prompts.js'
 if (!process.argv[2]) throw new Error('Usage: node tests/native-prompt.mjs /absolute/path/to/dsh-tools/lib/index.js [installed-block-executor.js]')
 const toolsUrl = pathToFileURL(resolve(process.argv[2]))
 const blockExecutorUrl = pathToFileURL(process.argv[3] === undefined
-  ? createRequire(toolsUrl).resolve('dsh-infinite-context/executor') : resolve(process.argv[3]))
+  ? createRequire(toolsUrl).resolve('@mengw.ex/infinite-context/executor') : resolve(process.argv[3]))
 const load = (name) => import(new URL(`../../${name}/lib/index.js`, toolsUrl).href)
 const [{ Context }, { default: SystemPrompt }, { default: Tools }, { PtcRuntime }, PtcExecutor] = await Promise.all([
   load('cordis'), load('dsh-system-prompt'), import(toolsUrl.href), load('dsh-ptc-runtime'), load('dsh-tool-executor-ptc'),

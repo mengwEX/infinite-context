@@ -7,7 +7,7 @@ All notable changes to this project are documented here. The format follows
 ## [0.6.0] — Unreleased
 
 - Rename the project to Infinite Context (无限上下文), with bundle and npm
-  package `dsh-infinite-context` and preset ID `infinite-context`.
+  package `@mengw.ex/infinite-context` and preset ID `infinite-context`.
 - Preserve the `block_compact` API and the old published package. Start new
   sessions with the new preset; keep the old bundle for prior sessions.
 

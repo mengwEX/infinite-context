@@ -11,8 +11,8 @@ Harness. Optional native checks require host packages and the packed plugin
 in a fixture or host installation; keep that environment outside this checkout.
 
 ```sh
-git clone https://github.com/mengwEX/dsh-infinite-context.git
-cd dsh-infinite-context
+git clone https://github.com/mengwEX/infinite-context.git
+cd infinite-context
 npm run check
 npm pack --dry-run
 ```

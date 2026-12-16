@@ -1,32 +1,29 @@
 {
-  "name": "dsh-infinite-context",
+  "name": "@mengw.ex/infinite-context",
   "version": "0.6.0",
-  "description": "AI-managed Auto Compact for DeepSeek Harness: the agent decides when to compact context and what to retain as work progresses, without waiting for a fixed token threshold.",
+  "description": "Agent-driven context compaction for long-running tasks in harnesses that support programmatic tool calling.",
   "type": "module",
   "license": "MIT",
   "author": "WangMeng <mengw.ex@gmail.com> (https://github.com/mengwEX)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/mengwEX/dsh-infinite-context.git"
+    "url": "git+https://github.com/mengwEX/infinite-context.git"
   },
-  "homepage": "https://github.com/mengwEX/dsh-infinite-context#readme",
+  "homepage": "https://github.com/mengwEX/infinite-context#readme",
   "bugs": {
-    "url": "https://github.com/mengwEX/dsh-infinite-context/issues"
+    "url": "https://github.com/mengwEX/infinite-context/issues"
   },
   "engines": {
     "node": ">=22"
   },
   "keywords": [
-    "deepseek-harness",
-    "dsh",
-    "dsh-plugin",
-    "dsh-bundle",
-    "ptc",
-    "context",
-    "compaction",
     "agent",
-    "auto-compact",
-    "context-management"
+    "context",
+    "context-management",
+    "compaction",
+    "programmatic-tool-calling",
+    "ptc",
+    "deepseek-harness"
   ],
   "main": "lib/plugin.js",
   "exports": {
@@ -42,6 +39,7 @@
     "README.md",
     "README.zh.md",
     "RELEASING.md",
+    "docs/harness-adapters.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
     "CHANGELOG.md"

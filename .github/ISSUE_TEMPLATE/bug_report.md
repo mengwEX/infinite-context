@@ -14,7 +14,7 @@ assignees: ''
 
 ## Environment / 环境
 
-- dsh-infinite-context version:
+- infinite-context version:
 - DeepSeek Harness version:
 - Node.js version:
 - OS:
