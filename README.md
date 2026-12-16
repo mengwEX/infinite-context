@@ -1,4 +1,4 @@
-# dsh-block-ptc
+# Infinite Context
 
 **English | [中文](README.zh.md)**
 
@@ -6,7 +6,9 @@
 [![npm version](https://img.shields.io/npm/v/dsh-block-ptc.svg)](https://www.npmjs.com/package/dsh-block-ptc)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**Auto Compact with AI-managed context** for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness).
+**Agent-driven context compaction** for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness).
+
+Formerly Block PTC. The npm package (`dsh-block-ptc`) and the existing **Block PTC** preset keep their names. The model's context window still has a fixed limit.
 
 The agent manages its own context as work progresses: it decides **when to
 compact, which blocks to organize, and what information to retain**. It can
