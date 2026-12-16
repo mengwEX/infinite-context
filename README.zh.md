@@ -1,4 +1,4 @@
-# dsh-block-ptc
+# 无限上下文
 
 **[English](README.md) | 中文**
 
@@ -6,7 +6,9 @@
 [![npm version](https://img.shields.io/npm/v/dsh-block-ptc.svg)](https://www.npmjs.com/package/dsh-block-ptc)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-为 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 提供 **AI 自主管理上下文的 Auto Compact**。
+为 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 提供**由 Agent 主动决定何时压缩、保留什么的上下文管理**。
+
+原名 Block PTC。npm 包名（`dsh-block-ptc`）和现有 **Block PTC** 预设名称保持不变。模型的单次上下文窗口仍有上限。
 
 由正在执行任务的 AI 根据任务进展，自行决定**何时整理上下文、整理哪些区块，以及保留
 哪些信息**，不必等待固定 token 阈值触发。后续执行、回复和讨论仍需使用的信息完整
