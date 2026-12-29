@@ -69,6 +69,7 @@
 ```
 run_code({ description: "[block: <ids>] <goal>", code })   唯一可直接调用的工具
 await tools.block_compact({ ids, content })                 在程序内部调用
+await tools.block_compact({ ids, preview: true })           只读预演，不提交
 ```
 
 1. `run_code.description` 开头的区块头声明这段程序推进哪些区块。id 归属覆盖整条
@@ -80,6 +81,9 @@ await tools.block_compact({ ids, content })                 在程序内部调�
    剩余 id 的总结节点也会保留。
 4. 区间里的工具对还没完成时，请求先排队，等结果落定再执行。区间里出现受保护的
    system/developer 消息会拒绝整个区间，不会只替换前缀。
+5. `tools.block_compact({ ids, preview: true })` 复用同一套校验与区间规划，不修改
+   会话：返回将替换的区间、估算影响，以及真实调用会立即替换还是等待。预演不会
+   排队或替换任何内容。
 
 ```text
 A A B A C B  -- compact([A]) --> S[B] C B
@@ -195,7 +199,8 @@ plugin_manager  remove_bundle  @mengw.ex/infinite-context
 | 参数 | 类型 | 必填 | 含义 |
 |---|---|---|---|
 | `ids` | string[] | 是 | 要整理并收口的区块 id。 |
-| `content` | string | 是 | 由模型撰写，整理这些 id 从第一次到最后一次出现的完整内容。后续仍需使用的信息应完整保留，保证可以直接继续工作；不再需要的内容可以简要概括，无关或重复内容可省略。准确保留用户要求、修正和约束，写清已完成的工作、结果、未完成事项和下一步。 |
+| `content` | string | 是（`preview` 为 `true` 时可省略） | 由模型撰写，整理这些 id 从第一次到最后一次出现的完整内容。后续仍需使用的信息应完整保留，保证可以直接继续工作；不再需要的内容可以简要概括，无关或重复内容可省略。准确保留用户要求、修正和约束，写清已完成的工作、结果、未完成事项和下一步。预演模式下忽略。 |
+| `preview` | boolean | 否 | 为 `true` 时校验请求并返回真实调用将替换的区间，不修改会话、不登记待提交请求、不替换任何内容。`content` 可省略。 |
 
 替换文本会说明这是模型从先前工作中整理保留的信息，并包在
 `<block-summary>…</block-summary>` 里。只有还有剩余归属时才出现 `Block ids`
@@ -209,6 +214,26 @@ plugin_manager  remove_bundle  @mengw.ex/infinite-context
 已排队，不代表替换完成。成功的工具结果会写入日志，重启/分叉后可以继续完成；
 延迟执行失败会记录日志，目标归属保留到真正替换为止。目标 id 不存在或区间含受保护
 消息时，整个请求被拒绝，不会删除任何归属。
+
+需要确认这些 id 覆盖了哪些消息、区间能否被替换，或准备为大区间撰写内容前，可用
+`await tools.block_compact({ ids, preview: true })` 预演。`content` 可省略；`preview`
+为 `true` 时即使传入也会被忽略。预演返回：
+
+```
+{ preview: true, kind, ids, closedIds, messageCount, tokensFreed, firstIndex, lastIndex }
+```
+
+- `kind` 为 `"replace"` 表示真实调用会立即替换；为 `"pending"` 表示会等待未完成的
+  工具结果或正在进行的另一次压缩。
+- `ids` 是替换后将继承的剩余归属（与真实调用的 `ids` 含义相同）；`closedIds` 是本次
+  将收口的目标 id。
+- `messageCount` 是首尾区间内当前 surface 上的消息数；`tokensFreed` 是这些消息的
+  估算 token 大小，不含新总结的成本。
+- `firstIndex` 和 `lastIndex` 是区间首尾消息在当前会话 surface 中的零基位置。
+
+预演与真实调用共用校验和区间规划：非法 id、不存在的 id、受保护的 system/developer
+消息，以及起点落在未完成工具组内的区间，都会以相同的错误拒绝。预演不会追加事件、
+登记待提交请求或替换工具结果；真正压缩仍需发起一次真实调用。
 
 ### 预设 `infinite-context`
 
@@ -269,7 +294,7 @@ node tests/logic.test.mjs
 ```
 
 逻辑测试用假的 context 和会话驱动真实的插件入口：区块头解析、工具注册、guard、
-完整的压缩事务、失败后仍释放锁的路径，以及宿主 API 检查。
+完整的压缩事务、不修改会话的预演路径、失败后仍释放锁的路径，以及宿主 API 检查。
 
 可选的原生离线检查使用 DSH 已安装的服务。独立验证环境需在同一目录安装宿主
 peer 和打包后的插件：
@@ -282,10 +307,10 @@ node tests/native-preset.mjs /path/to/dsh-tools/lib/index.js
 
 Session 检查验证工具 schema、真实事件 append/重放及区间内用户消息替换。提示词
 检查通过真实的 SystemPrompt、Tools 和 Cordis 服务组装首次请求：原生 `run_code`
-的 schema 与 SDK 示例包含区块头，程序 SDK 提供 `block_compact({ ids, content })`，
-宿主原有的程序与运行时说明保持不变。预设检查会解析所有模块入口（含禁用行），
-并验证发生变更的预设、执行器和子代理配置。这些检查均不调用模型，不验证实时 UI、
-区块选择、整理时机或信息保留质量。
+的 schema 与 SDK 示例包含区块头，程序 SDK 提供 `block_compact`（`content` 与
+`preview` 参数可选），宿主原有的程序与运行时说明保持不变。预设检查会解析所有
+模块入口（含禁用行），并验证发生变更的预设、执行器和子代理配置。这些检查均不调用
+模型，不验证实时 UI、区块选择、整理时机或信息保留质量。
 
 ## 排障
 
