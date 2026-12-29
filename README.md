@@ -80,6 +80,7 @@ program-callable:
 ```
 run_code({ description: "[block: <ids>] <goal>", code })   the only tool it may call directly
 await tools.block_compact({ ids, content })                  callable from inside a program
+await tools.block_compact({ ids, preview: true })            read-only preview of that call
 ```
 
 1. The header in `run_code.description` names the blocks a program advances.
@@ -93,6 +94,10 @@ await tools.block_compact({ ids, content })                  callable from insid
 4. If a tool pair in the interval is unfinished, the request is queued until
    its result lands. A protected system/developer message refuses the
    entire interval; no prefix is silently replaced.
+5. `tools.block_compact({ ids, preview: true })` reuses the same validation
+   and interval planning without changing the session: it reports the
+   interval, estimated impact and whether a real call would replace now or
+   wait. It never queues or replaces anything.
 
 ```text
 A A B A C B  -- compact([A]) --> S[B] C B
@@ -220,7 +225,8 @@ header guidance and reads the header to tag surrounding messages.
 | Parameter | Type | Required | Meaning |
 |---|---|---|---|
 | `ids` | string[] | yes | Block ids to organize and close. |
-| `content` | string | yes | Written by the model. Organize the complete first-to-last interval for these ids. Preserve information still needed for subsequent work in full, with enough detail to continue directly. Briefly summarize information no longer needed; omit irrelevant or duplicate material. Preserve user requirements, corrections and constraints accurately. Record completed work, results, unfinished work and the next step. |
+| `content` | string | yes, unless `preview` is `true` | Written by the model. Organize the complete first-to-last interval for these ids. Preserve information still needed for subsequent work in full, with enough detail to continue directly. Briefly summarize information no longer needed; omit irrelevant or duplicate material. Preserve user requirements, corrections and constraints accurately. Record completed work, results, unfinished work and the next step. Ignored in preview mode. |
+| `preview` | boolean | no | When `true`, validate the request and return the interval a real call would replace without changing the session, queuing a request or replacing anything. `content` may be omitted. |
 
 The replacement text identifies information you retained from earlier work and is
 wrapped in `<block-summary>…</block-summary>`. It includes a `Block ids` line
@@ -237,6 +243,32 @@ queuing, not a completed replacement. The logged successful tool outcome lets
 the plugin resume the request after restart/fork. Deferred failures are logged;
 target memberships remain until a replacement commits. Missing target ids and
 protected messages reject the whole request without removing any memberships.
+
+Preview with `await tools.block_compact({ ids, preview: true })` when you are
+unsure which messages the ids cover, whether the interval can be replaced, or
+before writing content for a large interval. `content` may be omitted and is
+ignored when `preview` is `true`. A preview returns:
+
+```
+{ preview: true, kind, ids, closedIds, messageCount, tokensFreed, firstIndex, lastIndex }
+```
+
+- `kind` is `"replace"` when a real call would replace now, or `"pending"`
+  when it would wait for unfinished tool results or another compaction in
+  progress.
+- `ids` are the memberships the replacement would inherit (the same meaning
+  as the real call's `ids`); `closedIds` are the target ids that would close.
+- `messageCount` is the number of surface messages in the first-to-last
+  interval; `tokensFreed` is their estimated token size, before the new
+  summary's cost.
+- `firstIndex` and `lastIndex` are the zero-based positions of the interval's
+  first and last messages in the current session surface.
+
+Preview shares the real call's validation and interval planning, so invalid
+ids, missing ids, protected system/developer messages and intervals that start
+inside an unfinished tool group reject with the same errors. A preview never
+appends events, registers a pending request or replaces tool results; a real
+call is still required to compact.
 
 ### Preset `infinite-context`
 
@@ -311,8 +343,8 @@ node tests/logic.test.mjs
 
 The logic test drives the real plugin entry with a fake context and fake
 sessions: header parsing, tool registration, the guard, the whole compaction
-transaction, the failure path that still releases the lock, and the host-API
-checks.
+transaction, the preview path that must not mutate the session, the failure
+path that still releases the lock, and the host-API checks.
 
 The optional native checks use DSH's installed services. For an isolated fixture,
 install the host peers and the packed plugin in the same fixture directory:
@@ -327,11 +359,12 @@ The Session check verifies tool schema support, native append/replay and
 intervening user-message replacement. The prompt check assembles the initial
 request through real SystemPrompt, Tools and Cordis services: the native
 `run_code` schema and SDK examples carry the block header, the program SDK
-exposes `block_compact({ ids, content })`, and native code/runtime instructions
-are preserved. The preset check resolves all module paths, including disabled
-rows, and validates the changed preset/executor/subagent configurations. These
-checks are offline; they do not run a model or validate
-live UI rendering, block selection, compaction timing or information retention.
+exposes `block_compact` with optional `content` and `preview` arguments, and
+native code/runtime instructions are preserved. The preset check resolves all
+module paths, including disabled rows, and validates the changed
+preset/executor/subagent configurations. These checks are offline; they do not
+run a model or validate live UI rendering, block selection, compaction timing
+or information retention.
 
 ## Troubleshooting
 

@@ -91,6 +91,15 @@ function layout(session) {
 async function compact(session, ids) {
   return host.defs.get('block_compact').execute({ ids, content: `Retained content of ${ids.join(',')}` }, { agent: { session }, callId: 'manual' })
 }
+async function preview(session, ids, callId = 'manual', extra = {}) {
+  return host.defs.get('block_compact').execute({ ids, preview: true, ...extra }, { agent: { session }, callId })
+}
+async function rejection(promise) {
+  let error
+  try { await promise } catch (caught) { error = caught }
+  assert(error instanceof Error, 'expected a rejection')
+  return error.message
+}
 
 // The exact agreed examples, subsequent summaries, non-monotonic seq order and replay.
 {
@@ -315,16 +324,139 @@ function outcome(session, step, ids, value, isError = false, content = 'handover
   assert.equal(layout(session), 'S[]')
   assert.equal(summaryMetadata(session.eventAt(session.surface.nodes.at(-1))).requestSeq, request.seq)
 }
+// Preview reports the exact interval and impact without touching the session.
+{
+  const session = sequence('AABAB')
+  const beforeEvents = JSON.stringify(session.snapshotEvents())
+  const beforeNodes = [...session.surface.nodes]
+  const value = await preview(session, ['A'])
+  assert.deepEqual(value, {
+    preview: true,
+    kind: 'replace',
+    ids: ['B'],
+    closedIds: ['A'],
+    messageCount: 8,
+    tokensFreed: 80,
+    firstIndex: 2,
+    lastIndex: 9,
+  })
+  assert.equal(JSON.stringify(session.snapshotEvents()), beforeEvents, 'preview must not append events')
+  assert.deepEqual([...session.surface.nodes], beforeNodes, 'preview must not change the surface')
+  assert.equal(layout(session), 'A A B A B')
+  assert.equal(core.pendingCompactions(session).length, 0)
+  const withContent = await preview(session, ['A'], 'manual', { content: 'must not be submitted' })
+  assert.deepEqual(withContent, value)
+  assert.equal(JSON.stringify(session.snapshotEvents()), beforeEvents, 'content in a preview must not submit')
+  const real = await compact(session, ['A'])
+  assert.equal(real.replaced, value.messageCount)
+  assert.equal(real.tokensFreed, value.tokensFreed)
+  assert.deepEqual(real.ids, value.ids)
+  assert.equal(layout(session), 'S[B] B')
+}
+// Preview rejects invalid and protected intervals exactly like a real call.
+{
+  const session = sequence('A')
+  const before = JSON.stringify(session.snapshotEvents())
+  for (const ids of [[], [''], ['A', 'A']]) {
+    assert.equal(await rejection(preview(session, ids)), await rejection(compact(session, ids)))
+  }
+  assert.equal(await rejection(preview(session, ['A', 'missing'])), await rejection(compact(session, ['A', 'missing'])))
+  assert.equal(JSON.stringify(session.snapshotEvents()), before)
+  for (const type of ['system/message', 'developer/message']) {
+    const guarded = sequence('A')
+    guarded.append(type, { message: { role: type.split('/')[0], content: [{ type: 'text', text: 'keep this instruction' }] } })
+    work(guarded, ['A'], 2)
+    const snapshot = JSON.stringify(guarded.snapshotEvents())
+    const previewError = await rejection(preview(guarded, ['A']))
+    const realError = await rejection(compact(guarded, ['A']))
+    assert.match(previewError, /protected/)
+    assert.equal(previewError, realError)
+    assert.equal(JSON.stringify(guarded.snapshotEvents()), snapshot)
+  }
+}
+// An interval starting inside an unfinished tool group rejects in preview and real calls alike.
+{
+  const session = sequence('')
+  const data = { turn: 1, step: 1 }
+  const argsB = JSON.stringify({ description: '[block: B] first', code: 'return 1' })
+  session.append('assistant/message', { ...data, message: { content: [
+    { type: 'tool-call', id: 'b1', name: 'run_code', arguments: argsB },
+    { type: 'tool-call', id: 'b2', name: 'run_code', arguments: argsB },
+  ] } })
+  session.append('tool/result', { ...data, message: { source: { callId: 'b1' }, content: [] } })
+  session.append('assistant/message', { turn: 1, step: 2, message: { content: [
+    { type: 'tool-call', id: 'a1', name: 'run_code', arguments: JSON.stringify({ description: '[block: A] later', code: 'return 1' }) },
+  ] } })
+  const before = JSON.stringify(session.snapshotEvents())
+  const previewError = await rejection(preview(session, ['A']))
+  const realError = await rejection(compact(session, ['A']))
+  assert.match(previewError, /starts inside an unfinished tool group/)
+  assert.equal(previewError, realError)
+  assert.equal(JSON.stringify(session.snapshotEvents()), before)
+}
+// An unfinished tool pair makes a preview report pending; its outcome is never queued or replayed.
+{
+  const session = sequence('AAB')
+  work(session, ['A'], 4, false)
+  invocation(session, 4, ['A'])
+  const before = JSON.stringify(session.snapshotEvents())
+  const value = await preview(session, ['A'], 'c4:ptc:1')
+  assert.deepEqual(value, {
+    preview: true,
+    kind: 'pending',
+    ids: ['B'],
+    closedIds: ['A'],
+    messageCount: 7,
+    tokensFreed: 70,
+    firstIndex: 2,
+    lastIndex: 8,
+  })
+  assert.equal(JSON.stringify(session.snapshotEvents()), before, 'preview must not append or queue')
+  outcome(session, 4, ['A'], value)
+  assert.equal(core.pendingCompactions(session).length, 0, 'a preview outcome is not a pending compaction')
+  result(session, 4)
+  await drain()
+  assert.equal(layout(session), 'A A B A', 'a preview outcome must not trigger replacement')
+}
+// Another compaction in progress also makes a preview report pending, without taking the lock.
+{
+  const session = sequence('A')
+  session.append('compaction/start', { compactionId: 'native', turn: 1 })
+  const before = JSON.stringify(session.snapshotEvents())
+  const value = await preview(session, ['A'])
+  assert.deepEqual(value, {
+    preview: true,
+    kind: 'pending',
+    ids: [],
+    closedIds: ['A'],
+    messageCount: 2,
+    tokensFreed: 20,
+    firstIndex: 2,
+    lastIndex: 3,
+  })
+  assert.equal(JSON.stringify(session.snapshotEvents()), before)
+  assert.equal(core.pendingCompactions(session).length, 0)
+}
 // Header parsing, the content tool, guard and host-API boundaries.
 {
   assert.deepEqual([...host.defs.keys()], ['block_compact'])
   const definition = host.defs.get('block_compact')
-  assert.deepEqual(definition.parameters.required, ['ids', 'content'])
-  assert.deepEqual(Object.keys(definition.parameters.properties), ['ids', 'content'])
+  assert.deepEqual(definition.parameters.required, ['ids'])
+  assert.deepEqual(Object.keys(definition.parameters.properties), ['ids', 'content', 'preview'])
+  assert.equal(definition.parameters.properties.content.type, 'string')
+  assert.equal(definition.parameters.properties.preview.type, 'boolean')
+  assert.match(definition.description, /preview/)
+  assert.equal(definition.output.schema.oneOf.length, 2)
+  const [realOutput, previewOutput] = definition.output.schema.oneOf
+  assert.deepEqual(realOutput.required, ['replaced', 'tokensFreed'])
+  assert.deepEqual(previewOutput.required, ['preview', 'kind', 'ids', 'closedIds', 'messageCount', 'tokensFreed', 'firstIndex', 'lastIndex'])
+  assert.equal(previewOutput.properties.preview.const, true)
+  assert.deepEqual(previewOutput.properties.kind.enum, ['replace', 'pending'])
   assert.equal(host.sections.length, 1)
   assert(!/first eligible|injection|at the start|one block open/.test(host.sections[0].text))
   assert.match(host.sections[0].text, /\[block: <ids>\]/)
   assert.match(host.sections[0].text, /block_compact/)
+  assert.match(host.sections[0].text, /preview: true/)
 
   assert.deepEqual(core.parseBlockHeader('[block: A, B] rework auth'), { ids: ['A', 'B'], goal: 'rework auth' })
   assert.deepEqual(core.parseBlockHeader('  [block: A]   goal  '), { ids: ['A'], goal: 'goal' })
@@ -336,8 +468,20 @@ function outcome(session, step, ids, value, isError = false, content = 'handover
   for (const args of [{ ids: [] }, { ids: [''] }, { ids: ['A', 'A'] }, { id: 'A' }, {}]) {
     await assert.rejects(host.defs.get('block_compact').execute({ ...args, content: 's' }, { agent: { session: sequence('A') } }), /ids/)
   }
-  for (const content of [undefined, '', '   ']) {
-    await assert.rejects(definition.execute({ ids: ['A'], content }, { agent: { session: sequence('A') } }), /content.*required/)
+  for (const previewFlag of [undefined, false]) {
+    for (const content of [undefined, '', '   ']) {
+      await assert.rejects(definition.execute(
+        { ids: ['A'], content, ...(previewFlag === undefined ? {} : { preview: previewFlag }) },
+        { agent: { session: sequence('A') } },
+      ), /content.*required/)
+    }
+  }
+  await assert.rejects(definition.execute({ ids: ['A'], preview: 'yes' }, { agent: { session: sequence('A') } }), /preview.*boolean/)
+  {
+    const session = sequence('A')
+    const real = await definition.execute({ ids: ['A'], content: 'retained', preview: false }, { agent: { session }, callId: 'manual' })
+    assert.deepEqual(real, { replaced: 2, tokensFreed: 20 })
+    assert.equal(layout(session), 'S[]')
   }
 
   const guard = host.guards[0]

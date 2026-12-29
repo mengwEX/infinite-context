@@ -10,6 +10,12 @@ All notable changes to this project are documented here. The format follows
   package `@mengw.ex/infinite-context` and preset ID `infinite-context`.
 - Preserve the `block_compact` API and the old published package. Start new
   sessions with the new preset; keep the old bundle for prior sessions.
+- Add a read-only preview mode to `block_compact`:
+  `block_compact({ ids, preview: true })` reuses the real call's validation and
+  interval planning and returns the interval, message count, estimated tokens
+  freed, surface indexes, remaining ids and whether a real call would replace
+  or wait. `content` may be omitted or passed but is never submitted in
+  preview mode.
 
 ## [0.5.0] — 2026-11-09
 
